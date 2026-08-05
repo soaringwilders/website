@@ -1510,7 +1510,7 @@
     },
     {
       "id": "house-finch-1",
-      "file": "samples/House_Finch.mp3",
+      "file": "samples/House_Finch-1.mp3",
       "speciesId": "house-finch",
       "label": "Call 1",
       "soundTypes": [
@@ -1524,7 +1524,7 @@
     },
     {
       "id": "house-finch-2",
-      "file": "samples/House_Finch-1.mp3",
+      "file": "samples/House_Finch-2.mp3",
       "speciesId": "house-finch",
       "label": "Call 2",
       "soundTypes": [
@@ -1692,7 +1692,7 @@
     },
     {
       "id": "white-breasted-nuthatch-2",
-      "file": "samples/White-breasted_Nuthatch_2.mp3",
+      "file": "samples/White-breasted_Nuthatch-2.mp3",
       "speciesId": "white-breasted-nuthatch",
       "label": "Call 2",
       "soundTypes": [

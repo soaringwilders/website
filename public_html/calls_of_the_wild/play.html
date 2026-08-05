@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Play — Calls of the Wild</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="../base_res/explorer.css" />
+  <link rel="stylesheet" href="css/game.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E🎵%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <div class="ambient-bg" id="ambient-bg" aria-hidden="true"></div>
+
+  <nav class="site-nav">
+    <div class="container">
+      <div class="nav-brand-group">
+        <a class="nav-brand" href="index.html">Calls of the Wild</a>
+        <a class="nav-brand-sub" href="../index.html">A Soaring Wild project</a>
+      </div>
+      <a class="nav-link" href="index.html">Overview</a>
+      <a class="nav-link active" href="play.html">Play</a>
+      <a class="nav-link" href="my-birds.html">My Birds</a>
+      <button class="btn btn-icon" data-theme-toggle title="Toggle theme">🌙</button>
+    </div>
+  </nav>
+
+  <main class="container" style="padding-top: 2rem; padding-bottom: 3rem; max-width: 760px">
+
+    <div id="game-area">
+      <div class="session-bar">
+        <strong id="round-counter">Round 1 of 14</strong>
+        <div class="session-dots" id="session-dots"></div>
+      </div>
+
+      <div class="card player-card fade-up">
+        <div class="spectrogram-wrap">
+          <canvas id="spectrogram"></canvas>
+        </div>
+
+        <div class="transport-controls">
+          <button class="btn btn-icon" id="rewind-btn" title="Rewind to start" aria-label="Rewind to start">⏮</button>
+          <button class="btn btn-icon btn-primary" id="play-pause-btn" title="Play" aria-label="Play">▶</button>
+        </div>
+
+        <div class="clip-error" id="clip-error" hidden>
+          <p>This clip couldn't load.</p>
+          <div class="row" style="justify-content: center; margin-top: 0.5rem">
+            <button class="btn small" id="retry-load-btn">Retry</button>
+            <button class="btn small btn-ghost" id="skip-round-btn">Skip this bird</button>
+          </div>
+        </div>
+
+        <div class="hint-controls">
+          <button class="btn" id="hint-btn">Show me a hint</button>
+          <button class="btn btn-ghost" id="giveup-btn">What is this bird?</button>
+        </div>
+
+        <div class="hint-cloud" id="hint-cloud"></div>
+
+        <div class="round-complete-bar card-inset" id="round-complete-bar" hidden></div>
+      </div>
+
+      <h3 style="margin: 1.5rem 0 0.75rem; text-align: center">Guess the bird</h3>
+      <p class="small muted" style="text-align: center; margin-top: -0.5rem; margin-bottom: 1rem">Hover a name to preview its fact card.</p>
+      <div class="guess-names" id="guess-names"></div>
+    </div>
+
+    <div id="session-summary" class="col" style="gap: 1.25rem" hidden>
+      <div class="card fade-up col" style="gap: 1rem; text-align: center">
+        <h2>Session complete!</h2>
+        <p class="muted" id="summary-headline"></p>
+      </div>
+      <div class="summary-list" id="summary-list"></div>
+      <div style="text-align: center">
+        <button class="btn btn-primary" id="play-again-btn">Play again</button>
+      </div>
+    </div>
+  </main>
+
+  <div id="cotw-fact-tip" hidden></div>
+
+  <footer class="site-footer">
+    <div class="container">
+      A <a href="../index.html">Soaring Wild</a> project ·
+      <a href="../wild_tracks_studio/about.html">Recording credits</a>
+    </div>
+  </footer>
+
+  <script src="data/hints.js"></script>
+  <script src="../base_res/bird_detail.js"></script>
+  <script src="../base_res/hover_tooltip.js"></script>
+  <script type="module">
+    import { initTheme } from './js/common.js';
+    initTheme();
+  </script>
+  <script type="module" src="js/play.js"></script>
+</body>
+</html>
