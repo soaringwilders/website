@@ -18,8 +18,9 @@ const APP = {
   recordingsBySpecies: null,
   player: new ClipPlayer(),
   factTip: null,
+  progressTip: null,
   session: null, // { order: [speciesId...], index, results: [] }
-  round: null,   // { species, recording, remainingHintIdx: [], shownOrder: [], resolved }
+  round: null,   // { species, recording, remainingHintIdx: [], shownOrder: [], hops, resolved }
 
   async init() {
     this.player.onended = () => this._updatePlayButton();
@@ -32,6 +33,8 @@ const APP = {
     document.getElementById('skip-round-btn').addEventListener('click', () => this._skipUnloadableRound());
 
     this.factTip = window.HoverTooltip.create('cotw-fact-tip');
+    this.progressTip = window.HoverTooltip.create('cotw-progress-tip');
+    this.progressTip.bind(document.getElementById('session-dots'), () => this._progressTipHTML());
 
     const { species, recordingsBySpecies } = await loadMetadata();
     this.species = species;
@@ -64,6 +67,7 @@ const APP = {
       recording: null,
       remainingHintIdx: this._shuffled(HINTS[species.commonName].map((_, i) => i)),
       shownOrder: [],
+      hops: 0, // hint reveals + wrong guesses, each costs one hop
       resolved: false,
     };
     this._renderSessionDots();
@@ -138,6 +142,7 @@ const APP = {
     if (this.round.resolved || this.round.remainingHintIdx.length === 0) return;
     const idx = this.round.remainingHintIdx.pop();
     this.round.shownOrder.push(idx);
+    this.round.hops += 1;
     this._addHintBubble(idx);
     this._updateHintButton();
   },
@@ -239,6 +244,7 @@ const APP = {
       btn.classList.add('correct');
       this._resolveRound('guessed');
     } else {
+      this.round.hops += 1;
       btn.classList.remove('wrong');
       // eslint-disable-next-line no-unused-expressions
       void btn.offsetWidth; // restart animation if clicked repeatedly
@@ -255,10 +261,10 @@ const APP = {
   // ── Resolution & reveal ──────────────────────────────────────────────
   _resolveRound(outcome) {
     this.round.resolved = true;
-    const hintsUsed = this.round.shownOrder.length;
+    const hopsUsed = this.round.hops;
     const species = this.round.species;
-    recordResult(species.id, outcome, hintsUsed);
-    this.session.results.push({ species, outcome, hints: hintsUsed });
+    recordResult(species.id, outcome, hopsUsed);
+    this.session.results.push({ species, outcome, hops: hopsUsed });
 
     this.player.pause();
     this._updatePlayButton();
@@ -270,9 +276,9 @@ const APP = {
     this._renderSessionDots();
 
     if (outcome === 'guessed') {
-      this._showMatchFanfare(() => this._finishReveal(outcome, hintsUsed));
+      this._showMatchFanfare(() => this._finishReveal(outcome, hopsUsed));
     } else {
-      this._finishReveal(outcome, hintsUsed);
+      this._finishReveal(outcome, hopsUsed);
     }
   },
 
@@ -295,16 +301,16 @@ const APP = {
     }, this.CONFIG.FANFARE_TOTAL_MS);
   },
 
-  _finishReveal(outcome, hintsUsed) {
-    this._renderRoundComplete(outcome, hintsUsed);
-    this._openReveal(outcome, hintsUsed);
+  _finishReveal(outcome, hopsUsed) {
+    this._renderRoundComplete(outcome, hopsUsed);
+    this._openReveal(outcome, hopsUsed);
   },
 
-  _renderRoundComplete(outcome, hintsUsed) {
+  _renderRoundComplete(outcome, hopsUsed) {
     const bar = document.getElementById('round-complete-bar');
     const isLast = this.session.index === this.session.order.length - 1;
     const resultText = outcome === 'guessed'
-      ? `Correct — ${hintsUsed} hint${hintsUsed === 1 ? '' : 's'} used.`
+      ? `Correct — ${hopsUsed} hop${hopsUsed === 1 ? '' : 's'} used.`
       : 'Revealed.';
     bar.innerHTML = `
       <span>${resultText}</span>
@@ -314,13 +320,13 @@ const APP = {
     document.getElementById('inline-next-btn').addEventListener('click', () => this.nextRound(), { once: true });
   },
 
-  _openReveal(outcome, hintsUsed) {
+  _openReveal(outcome, hopsUsed) {
     window.BirdDetail.open(this.round.species.detail);
     const body = document.getElementById('bd-panel-body');
     const cta = document.createElement('div');
     cta.className = 'cotw-reveal-cta';
     const resultHtml = outcome === 'guessed'
-      ? `Guessed correctly after ${hintsUsed} hint${hintsUsed === 1 ? '' : 's'}!`
+      ? `Guessed correctly after ${hopsUsed} hop${hopsUsed === 1 ? '' : 's'}!`
       : `<span class="cotw-revealed">Revealed</span> — better luck next time.`;
     const isLast = this.session.index === this.session.order.length - 1;
     cta.innerHTML = `
@@ -354,6 +360,24 @@ const APP = {
       `Round ${this.session.index + 1} of ${this.session.order.length}`;
   },
 
+  _progressTipHTML() {
+    const total = this.session.order.length;
+    const results = this.session.results;
+    if (results.length === 0) {
+      return `<div class="progress-tip-body"><div class="pt-row"><strong>0</strong> of ${total} rounds played</div></div>`;
+    }
+    const correct = results.filter((r) => r.outcome === 'guessed').length;
+    const revealed = results.filter((r) => r.outcome === 'revealed').length;
+    const hops = results.reduce((sum, r) => sum + r.hops, 0);
+    return `
+      <div class="progress-tip-body">
+        <div class="pt-row"><strong>${results.length}</strong> of ${total} rounds played</div>
+        <div class="pt-row">${correct} correct · ${revealed} revealed</div>
+        <div class="pt-row">${hops} hop${hops === 1 ? '' : 's'} used</div>
+      </div>
+    `;
+  },
+
   // ── Session summary ──────────────────────────────────────────────────
   _showSessionSummary() {
     document.getElementById('game-area').hidden = true;
@@ -366,7 +390,7 @@ const APP = {
       row.className = 'summary-row';
       const badge = r.outcome === 'revealed'
         ? `<span class="summary-badge revealed">Revealed</span>`
-        : `<span class="summary-badge ${r.hints === 0 ? 'great' : ''}">${r.hints} hint${r.hints === 1 ? '' : 's'}</span>`;
+        : `<span class="summary-badge ${r.hops === 0 ? 'great' : ''}">${r.hops} hop${r.hops === 1 ? '' : 's'}</span>`;
       row.innerHTML = `<img src="${WTS_BASE}${r.species.image}" alt=""><span class="name">${r.species.commonName}</span>${badge}`;
       list.appendChild(row);
     }

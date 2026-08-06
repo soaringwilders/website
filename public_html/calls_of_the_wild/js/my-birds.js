@@ -43,7 +43,7 @@ const APP = {
         card.classList.add('never-tried');
         badgeHtml = `<span class="bird-badge never">Never tried</span>`;
       } else if (stat.bestHints !== null) {
-        badgeHtml = `<span class="bird-badge best">Best: ${stat.bestHints} hint${stat.bestHints === 1 ? '' : 's'}</span>`;
+        badgeHtml = `<span class="bird-badge best">Best: ${stat.bestHints} hop${stat.bestHints === 1 ? '' : 's'}</span>`;
       } else {
         badgeHtml = `<span class="bird-badge revealed-only">Revealed only</span>`;
       }

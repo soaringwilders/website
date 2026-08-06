@@ -112,6 +112,7 @@
   display: flex;
   gap: 0.35rem;
   flex-wrap: wrap;
+  cursor: help;
 }
 
 .session-dot {
@@ -307,6 +308,22 @@
 .fc-tip-body .fc-sci { font-style: italic; color: var(--text-muted); font-size: 0.78rem; }
 .fc-tip-body .fc-taxon { margin-top: 0.15rem; }
 .fc-tip-body .fc-fact { margin-top: 0.5rem; line-height: 1.4; }
+
+/* ═══ Hover progress-summary tooltip (session-dots bar) ═══ */
+#cotw-progress-tip {
+  position: fixed;
+  z-index: 1500;
+  width: max-content;
+  max-width: 220px;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--neu-out);
+  padding: 0.7rem 0.9rem;
+  pointer-events: none;
+  font-size: 0.82rem;
+}
+
+.progress-tip-body .pt-row + .pt-row { margin-top: 0.3rem; }
 
 /* ═══ Correct-guess fanfare ═══ */
 .match-fanfare {
