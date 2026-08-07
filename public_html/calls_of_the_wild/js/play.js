@@ -2,7 +2,8 @@
 // for the full Round/Session state machine this implements.
 
 import { loadMetadata, WTS_BASE, toast } from './common.js';
-import { ClipPlayer, initSpectrogram } from './audio.js';
+import { ClipPlayer } from './audio.js';
+import { initBirdViz } from './bird_viz.js';
 import { recordResult } from './progress.js';
 
 const APP = {
@@ -17,6 +18,7 @@ const APP = {
   species: [],
   recordingsBySpecies: null,
   player: new ClipPlayer(),
+  viz: null,
   factTip: null,
   progressTip: null,
   session: null, // { order: [speciesId...], index, results: [] }
@@ -45,7 +47,7 @@ const APP = {
       return;
     }
 
-    initSpectrogram(document.getElementById('spectrogram'), this.player);
+    this.viz = initBirdViz(document.getElementById('viz-minimap'), document.getElementById('viz-main'), this.player);
     this._buildGuessNames();
     this.startSession();
   },
@@ -83,10 +85,14 @@ const APP = {
     document.getElementById('clip-error').hidden = true;
     document.getElementById('play-pause-btn').disabled = true;
     document.getElementById('rewind-btn').disabled = true;
+    this.viz.clear();
     try {
       const recs = this.recordingsBySpecies.get(this.round.species.id);
       const rec = recs[Math.floor(Math.random() * recs.length)];
       this.round.recording = rec;
+      // Analysis JSON is optional cosmetic data (js/bird_viz.js swallows its
+      // own load errors) — never let a missing/failed one block the round.
+      this.viz.load(WTS_BASE + rec.file.replace(/\.mp3$/i, '.json'));
       await this.player.loadAndPlay(WTS_BASE + rec.file);
       document.getElementById('play-pause-btn').disabled = false;
       document.getElementById('rewind-btn').disabled = false;
@@ -391,7 +397,7 @@ const APP = {
       const badge = r.outcome === 'revealed'
         ? `<span class="summary-badge revealed">Revealed</span>`
         : `<span class="summary-badge ${r.hops === 0 ? 'great' : ''}">${r.hops} hop${r.hops === 1 ? '' : 's'}</span>`;
-      row.innerHTML = `<img src="${WTS_BASE}${r.species.image}" alt=""><span class="name">${r.species.commonName}</span>${badge}`;
+      row.innerHTML = `<div class="summary-thumb"><img src="${WTS_BASE}${r.species.image}" alt=""></div><span class="name">${r.species.commonName}</span>${badge}`;
       list.appendChild(row);
     }
     const guessedCount = this.session.results.filter((r) => r.outcome === 'guessed').length;

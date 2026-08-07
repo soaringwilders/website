@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Learn — Calls of the Wild</title>
+  <meta name="description" content="Explore every bird call as a scrolling pitch trail or live spectrogram, and compare two birds side-by-side to tell similar-sounding species apart." />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/game.css" />
+  <link rel="stylesheet" href="css/learn.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E🎵%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="container">
+      <div class="nav-brand-group">
+        <a class="nav-brand" href="index.html">Calls of the Wild</a>
+        <a class="nav-brand-sub" href="../index.html">A Soaring Wild project</a>
+      </div>
+      <a class="nav-link" href="index.html">Overview</a>
+      <a class="nav-link" href="play.html">Play</a>
+      <a class="nav-link active" href="learn.html">Learn</a>
+      <a class="nav-link" href="my-birds.html">My Birds</a>
+      <button class="btn btn-icon" data-theme-toggle title="Toggle theme">🌙</button>
+    </div>
+  </nav>
+
+  <main class="container" style="padding-top: 2rem; padding-bottom: 3rem">
+    <div class="mobile-gate card col" style="gap: 0.5rem; margin-bottom: 1.5rem">
+      <strong>🖥️ Learn works best on a bigger screen</strong>
+      <p class="small muted">
+        Comparing two birds side-by-side needs a desktop or laptop. Meanwhile, head over to
+        <a href="play.html">Play</a> for the mobile-friendly quiz.
+      </p>
+    </div>
+
+    <div id="learn-layout">
+      <div style="margin-bottom: 1.5rem">
+        <h1>Learn the calls</h1>
+        <p class="muted">
+          Pick a bird to watch its call come to life, then compare it against another to tell
+          similar-sounding species apart — visually and by ear.
+        </p>
+      </div>
+
+      <div class="card-inset learn-toolbar">
+        <div class="viz-toggle" id="viz-toggle" role="tablist">
+          <button class="btn small toggled" data-viz="pitch" role="tab" aria-selected="true">🎵 Pitch trail</button>
+          <button class="btn small" data-viz="spectrogram" role="tab" aria-selected="false">📊 Spectrogram</button>
+        </div>
+        <span class="grow"></span>
+        <button class="btn" id="compare-toggle">+ Compare with another bird</button>
+      </div>
+
+      <div class="learn-panels">
+        <section class="learn-panel" id="panel-a">
+          <div class="learn-trigger-col">
+            <div class="panel-label">Bird A</div>
+            <button class="selector-trigger" type="button">
+              <div class="fc-tip-img-wrap selector-trigger-thumb"><img alt="" /></div>
+              <div class="selector-trigger-name"></div>
+              <div class="selector-trigger-variant"></div>
+              <div class="selector-trigger-hint small muted">Tap to change</div>
+            </button>
+          </div>
+          <div class="card player-card learn-player">
+            <div class="viz-wrap">
+              <canvas class="viz-minimap"></canvas>
+              <canvas class="viz-main"></canvas>
+              <canvas class="viz-spectrogram" hidden></canvas>
+            </div>
+            <div class="transport-controls">
+              <button class="btn btn-icon rewind-btn" title="Rewind to start" aria-label="Rewind to start" disabled>⏮</button>
+              <button class="btn btn-icon btn-primary play-pause-btn" title="Play" aria-label="Play" disabled>▶</button>
+            </div>
+            <div class="clip-error" hidden>
+              <p>This clip couldn't load.</p>
+              <div class="row" style="justify-content: center; margin-top: 0.5rem">
+                <button class="btn small retry-load-btn">Retry</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="learn-panel" id="panel-b" hidden>
+          <div class="learn-trigger-col">
+            <div class="panel-label">Bird B</div>
+            <button class="selector-trigger" type="button">
+              <div class="fc-tip-img-wrap selector-trigger-thumb"><img alt="" /></div>
+              <div class="selector-trigger-name"></div>
+              <div class="selector-trigger-variant"></div>
+              <div class="selector-trigger-hint small muted">Tap to change</div>
+            </button>
+          </div>
+          <div class="card player-card learn-player">
+            <div class="viz-wrap">
+              <canvas class="viz-minimap"></canvas>
+              <canvas class="viz-main"></canvas>
+              <canvas class="viz-spectrogram" hidden></canvas>
+            </div>
+            <div class="transport-controls">
+              <button class="btn btn-icon rewind-btn" title="Rewind to start" aria-label="Rewind to start" disabled>⏮</button>
+              <button class="btn btn-icon btn-primary play-pause-btn" title="Play" aria-label="Play" disabled>▶</button>
+            </div>
+            <div class="clip-error" hidden>
+              <p>This clip couldn't load.</p>
+              <div class="row" style="justify-content: center; margin-top: 0.5rem">
+                <button class="btn small retry-load-btn">Retry</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Shared bird-picker modal — one instance, opened for whichever panel's
+         trigger was clicked (see js/learn.js openSelectorModal). -->
+    <div class="modal-backdrop" id="selector-modal" hidden>
+      <div class="modal selector-modal">
+        <div class="row" style="justify-content: space-between">
+          <h3 id="selector-modal-title">Choose a bird</h3>
+          <button class="btn btn-icon small" id="selector-modal-close" aria-label="Close" type="button">✕</button>
+        </div>
+        <div class="selector-modal-body">
+          <div class="card-inset selector-list" id="selector-modal-list"></div>
+          <div class="card fact-card" id="selector-modal-fact"><p class="small muted">Pick a bird to see its call up close.</p></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      A <a href="../index.html">Soaring Wild</a> project ·
+      <a href="../wild_tracks_studio/about.html">Recording credits</a>
+    </div>
+  </footer>
+
+  <script src="data/hints.js"></script>
+  <script src="../base_res/bird_detail.js"></script>
+  <script type="module">
+    import { initTheme } from './js/common.js';
+    initTheme();
+  </script>
+  <script type="module" src="js/learn.js"></script>
+</body>
+</html>

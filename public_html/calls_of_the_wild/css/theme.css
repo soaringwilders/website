@@ -29,6 +29,15 @@
   --neu-out-sm: -3px -3px 7px var(--shadow-light), 3px 3px 7px var(--shadow-dark);
   --neu-in: inset -3px -3px 7px var(--shadow-light), inset 3px 3px 7px var(--shadow-dark);
 
+  /* Segment-type colors for the play.html pitch visualizer (js/bird_viz.js),
+     keyed off the existing accent/teal/violet palette so they stay in the
+     site's mood in both themes without a separate dark override. */
+  --viz-phrase: var(--accent);
+  --viz-series: var(--teal);
+  --viz-warble: var(--violet);
+  --viz-trill: color-mix(in srgb, var(--danger) 55%, var(--accent) 45%);
+  --viz-mixed: var(--text-muted);
+
   /* Fallback tokens expected by the shared base_res/bird_detail.js fact-card CSS. */
   --dark: #212121;
   --light: #f7f7f7;

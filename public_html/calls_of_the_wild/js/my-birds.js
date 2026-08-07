@@ -49,7 +49,7 @@ const APP = {
       }
 
       card.innerHTML = `
-        <img src="${WTS_BASE}${sp.image}" alt="${sp.commonName}">
+        <div class="bird-thumb"><img src="${WTS_BASE}${sp.image}" alt="${sp.commonName}"></div>
         <span class="name">${sp.commonName}</span>
         ${badgeHtml}
         ${stat ? `<span class="small muted">${stat.attempts} attempt${stat.attempts === 1 ? '' : 's'}</span>` : ''}

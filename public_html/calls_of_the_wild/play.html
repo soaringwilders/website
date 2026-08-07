@@ -20,6 +20,7 @@
       </div>
       <a class="nav-link" href="index.html">Overview</a>
       <a class="nav-link active" href="play.html">Play</a>
+      <a class="nav-link" href="learn.html">Learn</a>
       <a class="nav-link" href="my-birds.html">My Birds</a>
       <button class="btn btn-icon" data-theme-toggle title="Toggle theme">🌙</button>
     </div>
@@ -34,8 +35,9 @@
       </div>
 
       <div class="card player-card fade-up">
-        <div class="spectrogram-wrap">
-          <canvas id="spectrogram"></canvas>
+        <div class="viz-wrap">
+          <canvas class="viz-minimap" id="viz-minimap"></canvas>
+          <canvas class="viz-main" id="viz-main"></canvas>
         </div>
 
         <div class="transport-controls">

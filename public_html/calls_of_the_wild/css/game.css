@@ -134,29 +134,26 @@
   gap: 1rem;
 }
 
-.spectrogram-wrap {
-  position: relative;
+.viz-wrap {
   border-radius: var(--radius-sm);
   overflow: hidden;
   box-shadow: var(--neu-in);
 }
 
-#spectrogram {
+.viz-minimap,
+.viz-main {
   display: block;
   width: 100%;
-  height: 130px;
+  cursor: pointer;
 }
 
-.spectrogram-hint {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  pointer-events: none;
-  transition: opacity 0.3s;
+.viz-minimap {
+  height: 40px;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.viz-main {
+  height: 130px;
 }
 
 .transport-controls {
@@ -419,11 +416,26 @@
   box-shadow: var(--neu-in);
 }
 
-.summary-row img {
+/* Source bird photos vary wildly in aspect ratio — plain object-fit:cover on
+   a fixed circle crops the bird out of frame (see feedback_bird_thumb_object_fit
+   memory). Wrapper sizes the circle; the img is absolutely positioned inside
+   it with object-fit:contain so nothing is cropped. */
+.summary-thumb {
+  position: relative;
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  object-fit: cover;
+  overflow: hidden;
+  flex: none;
+  background: #3a3a3a;
+}
+
+.summary-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .summary-row .name { flex: 1; }
@@ -476,15 +488,27 @@
   text-align: center;
 }
 
-.bird-card img {
+/* Same crop-out-the-bird trap as .summary-thumb above — wrapper sizes the
+   circle, img is absolutely positioned with object-fit:contain. */
+.bird-thumb {
+  position: relative;
   width: 84px;
   height: 84px;
-  border-radius: 50%;
-  object-fit: cover;
+  border-radius: 8%;
+  overflow: hidden;
   box-shadow: var(--neu-in);
+  background: #3a3a3a;
 }
 
-.bird-card.never-tried img { filter: grayscale(1); opacity: 0.55; }
+.bird-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bird-card.never-tried .bird-thumb img { filter: grayscale(1); opacity: 0.55; }
 
 .bird-card .name { font-weight: 600; font-size: 0.9rem; }
 

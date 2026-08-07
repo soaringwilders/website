@@ -1,10 +1,8 @@
-// Single-clip playback + live spectrogram.
+// Single-clip playback.
 //
 // Unlike wild_tracks_studio's js/audio.js (multi-track song Transport), a
 // Round here only ever plays one clip at a time, so this is a much smaller
-// buffer-source -> analyser -> destination graph. The spectrogram drawing
-// algorithm itself (scrolling canvas, amber heat ramp keyed off the theme
-// background) is carried over from wild_tracks_studio/js/studio/viz.js.
+// buffer-source -> gain -> destination graph.
 
 let ctx = null;
 
@@ -30,7 +28,6 @@ export class ClipPlayer {
   constructor() {
     this.buffer = null;
     this.source = null;
-    this.analyser = null;
     this.gain = null;
     this.playing = false;
     this.startedAt = 0;
@@ -40,11 +37,14 @@ export class ClipPlayer {
 
   _ensureGraph() {
     const ac = audioContext();
-    if (!this.analyser) {
+    if (!this.gain) {
+      this.gain = ac.createGain();
+      // Live spectrogram tap (js/spectrogram_viz.js) — created lazily here
+      // rather than only when needed, since a Learn panel may switch into
+      // spectrogram mode after a clip is already loaded.
       this.analyser = ac.createAnalyser();
       this.analyser.fftSize = 2048;
       this.analyser.smoothingTimeConstant = 0.6;
-      this.gain = ac.createGain();
       this.gain.connect(this.analyser);
       this.analyser.connect(ac.destination);
     }
@@ -55,6 +55,16 @@ export class ClipPlayer {
     this._ensureGraph();
     this.buffer = await loadClip(url);
     this._start(0);
+  }
+
+  // Loads a clip without starting playback — for pages like learn.html where
+  // selecting a bird populates the visualizer/fact card but must never
+  // autoplay audio.
+  async load(url) {
+    this.stop();
+    this._ensureGraph();
+    this.buffer = await loadClip(url);
+    this.startPos = 0;
   }
 
   _start(fromSec) {
@@ -99,6 +109,15 @@ export class ClipPlayer {
     if (wasPlaying) this._start(0);
   }
 
+  seek(sec) {
+    if (!this.buffer) return;
+    const wasPlaying = this.playing;
+    const clamped = Math.max(0, Math.min(this.buffer.duration, sec));
+    this.pause();
+    this.startPos = clamped;
+    if (wasPlaying) this._start(clamped);
+  }
+
   position() {
     if (!this.buffer) return 0;
     if (!this.playing) return this.startPos;
@@ -118,67 +137,4 @@ export class ClipPlayer {
     this.startPos = 0;
     this.buffer = null;
   }
-}
-
-// ── Spectrogram (adapted from wild_tracks_studio/js/studio/viz.js) ──────
-
-export function initSpectrogram(canvas, player) {
-  const g = canvas.getContext('2d');
-  let freq = null;
-  const COL_W = 2;
-
-  function bgColor() {
-    return getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#f4f6f8';
-  }
-
-  function isDarkBg() {
-    const bg = bgColor();
-    return bg.startsWith('#') && parseInt(bg.slice(1, 3), 16) < 100;
-  }
-
-  function heat(v, dark) {
-    const t = Math.min(1, (v - 0.06) / 0.94);
-    if (dark) return `hsl(45, ${40 + t * 30}%, ${18 + t * 64}%)`;
-    return `hsl(45, ${35 + t * 30}%, ${88 - t * 58}%)`;
-  }
-
-  function sizeCanvas() {
-    const dpr = Math.min(2, devicePixelRatio || 1);
-    canvas.width = Math.round(canvas.clientWidth * dpr);
-    canvas.height = Math.round(130 * dpr);
-    g.fillStyle = bgColor();
-    g.fillRect(0, 0, canvas.width, canvas.height);
-  }
-
-  function tick() {
-    requestAnimationFrame(tick);
-    const an = player.analyser;
-    if (!an || !player.playing) {
-      g.fillStyle = bgColor();
-      g.fillRect(0, 0, canvas.width, canvas.height);
-      return;
-    }
-    if (!freq || freq.length !== an.frequencyBinCount) freq = new Uint8Array(an.frequencyBinCount);
-    an.getByteFrequencyData(freq);
-
-    g.drawImage(canvas, -COL_W, 0);
-    g.fillStyle = bgColor();
-    g.fillRect(canvas.width - COL_W, 0, COL_W, canvas.height);
-
-    const nyquist = audioContext().sampleRate / 2;
-    const maxBin = Math.min(freq.length - 1, Math.floor((12000 / nyquist) * freq.length));
-    const h = canvas.height;
-    const dark = isDarkBg();
-    for (let y = 0; y < h; y++) {
-      const bin = Math.floor(((h - 1 - y) / h) * maxBin);
-      const v = freq[bin] / 255;
-      if (v < 0.06) continue;
-      g.fillStyle = heat(v, dark);
-      g.fillRect(canvas.width - COL_W, y, COL_W, 1);
-    }
-  }
-
-  sizeCanvas();
-  addEventListener('resize', sizeCanvas);
-  requestAnimationFrame(tick);
 }
